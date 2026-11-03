@@ -43,29 +43,32 @@ export default function ResourceCard({ resource, index, AISource }) {
     if (resource.link_reported > 0) {
       setFlagged(true);
     }
+    setScore(Number(resource.evaluation.user_score));
 
   }, [resource]);
 
   const upvote = async () => {
     // alert(`You liked: ${resource.id}`)
-    var _id = resource.id-1
+    var _id = resource.id
     const res = await manageResource(_id, 'upvote');
-    setScore(score + 1);
+    setScore(currentScore => Number(currentScore) + 1);
     setHasVoted(_id);
     setVoteType('upvote');
     console.log("Upvoted resource:", _id);
     // Refresh page data
-    await getResources();
+    const updatedResources = await getResources();
   }
 
   const downvote = async () => {
     // alert(`You disliked: ${resource.id}`)
-    var _id = resource.id-1
+    var _id = resource.id
     const res = await manageResource(_id, 'downvote');
-    setScore(score - 1);
+    setScore(currentScore => Number(currentScore) - 1);
     setHasVoted(_id);
     setVoteType('downvote');
-    await getResources();
+    console.log("Downvoted resource:", _id);
+    // Refresh page data
+    const updatedResources = await getResources();
   }
 
   const handleReport = async (id) => {

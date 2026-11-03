@@ -81,11 +81,19 @@ export async function manageResource(id, query) {
 
   const params = { 'id': id, 'query': query }
   console.log(`Managing resource with ID: ${id} and query: ${query}`);
-  const res = await fetch(`${API_URL}/manageResources/?id=${id}&query=${query}`, {
+  const res = await fetch(`${API_URL}/manageResources/`, {
     method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(params)
   });
   if( res.status === 200) {
     return {"success": true}
+  }
+  else {
+    console.error(`Failed to manage resource with ID: ${id}. Status: ${res.status}`);
+    return {"success": false, "error": `Failed to manage resource with ID: ${id}. Status: ${res.status}`};
   }
 }
 

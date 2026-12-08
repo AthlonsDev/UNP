@@ -19,7 +19,6 @@ export function downloadModel(onProgress) {
       {
         initProgressCallback: (report) => {
         //   console.log("Model loading progress:", report);
-
           onProgress?.(report);
         },
       }

@@ -2,7 +2,7 @@ import { generateSvgBackground } from '../utils/svgPatterns.js'
 // import { updateUserScore } from '../services/api.js'
 import { getResources, manageResource } from '../services/api.js'
 import React from 'react'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { int, set } from 'zod'
 import Summary from './Summary.jsx'
 
@@ -27,6 +27,8 @@ export default function ResourceCard({ resource, index, AISource }) {
   const [score, setScore] = useState(0);
   const [hasVoted, setHasVoted] = useState(0); // set id of voted resource
   const [voteType, setVoteType] = useState(null); // 'upvote', 'downvote', or null
+  const [isVoting, setIsVoting] = useState(false);
+  const isVotingRef = useRef(false);
   const [isReported, setIsReported] = useState(false); // 'reported' or null
   const [flagged, setFlagged] = useState(false); // 'flagged' or null
 
@@ -47,29 +49,35 @@ export default function ResourceCard({ resource, index, AISource }) {
 
   }, [resource]);
 
-  const upvote = async () => {
-    // alert(`You liked: ${resource.id}`)
-    var _id = resource.id
-    const res = await manageResource(_id, 'upvote');
-    setScore(currentScore => Number(currentScore) + 1);
-    setHasVoted(_id);
-    setVoteType('upvote');
-    console.log("Upvoted resource:", _id);
-    // Refresh page data
-    const updatedResources = await getResources();
+  const handleVote = async (direction) => {
+    if (isVotingRef.current) return;
+
+    isVotingRef.current = true;
+    setIsVoting(true);
+    const isCancelling = voteType === direction;
+    const action = isCancelling
+      ? direction === 'upvote' ? 'downvote' : 'upvote'
+      : direction;
+
+    try {
+      const response = await manageResource(resource.id, action);
+      if (!response.success) return;
+
+      setScore(currentScore => Number(currentScore) + (action === 'upvote' ? 1 : -1));
+      setHasVoted(resource.id);
+      setVoteType(isCancelling ? null : direction);
+      console.log(`${isCancelling ? 'Cancelled' : 'Submitted'} ${direction}:`, resource.id);
+      await getResources();
+    } catch (error) {
+      console.error(`Failed to update vote for resource ${resource.id}:`, error);
+    } finally {
+      isVotingRef.current = false;
+      setIsVoting(false);
+    }
   }
 
-  const downvote = async () => {
-    // alert(`You disliked: ${resource.id}`)
-    var _id = resource.id
-    const res = await manageResource(_id, 'downvote');
-    setScore(currentScore => Number(currentScore) - 1);
-    setHasVoted(_id);
-    setVoteType('downvote');
-    console.log("Downvoted resource:", _id);
-    // Refresh page data
-    const updatedResources = await getResources();
-  }
+  const upvote = () => handleVote('upvote');
+  const downvote = () => handleVote('downvote');
 
   const handleReport = async (id) => {
     const res = await manageResource(id, 'report');
@@ -121,15 +129,15 @@ export default function ResourceCard({ resource, index, AISource }) {
           >
 
             🏆 Featured
-
             <button className={`absolute top-7 right-0 inline-block text-center font-bold text-white py-2 px-4 rounded-md hover:bg-opacity-80 transition-transform transform hover:scale-105 hover:cursor-pointer ${voteType === 'upvote' ? 'bg-green-600' : ''}`}
               onClick={upvote}
-              disabled={voteType === "upvote"}>
+              disabled={isVoting}>
               {icons['Upvote']}
             </button>
+
             <button className={`absolute top-7 right-12 inline-block text-center font-bold text-white py-2 px-4 rounded-md hover:bg-opacity-80 transition-transform transform hover:scale-105 hover:cursor-pointer ${voteType === 'downvote' ? 'bg-red-600' : ''}`}
               onClick={downvote}
-              disabled={voteType === "downvote"}>
+              disabled={isVoting}>
               {icons['Downvote']}
             </button>
           <p className='absolute top-15 right-4 text-black font-bold text-xs py-1 px-3 rounded-tr-xl rounded-bl-xl'>
@@ -143,12 +151,12 @@ export default function ResourceCard({ resource, index, AISource }) {
           <div>
             <button className={`absolute top-0 right-0 inline-block text-center font-bold text-white py-2 px-4 rounded-md hover:bg-opacity-80 transition-transform transform hover:scale-105 hover:cursor-pointer ${voteType === 'upvote' ? 'bg-green-600': ''}`}
               onClick={upvote}
-              disabled={voteType === "upvote"}>
+              disabled={isVoting}>
               {icons['Upvote']}
             </button>
             <button className={`absolute top-0 right-12 inline-block text-center font-bold text-white py-2 px-4 rounded-md hover:bg-opacity-80 transition-transform transform hover:scale-105 hover:cursor-pointer ${voteType === 'downvote' ? 'bg-red-600': ''}`}
               onClick={downvote}
-              disabled={voteType === "downvote"}>
+              disabled={isVoting}>
               {icons['Downvote']}
             </button>
             <p className='absolute top-10 right-4 text-black font-bold text-xs py-1 px-3 rounded-tr-xl rounded-bl-xl'>

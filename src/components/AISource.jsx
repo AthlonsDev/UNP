@@ -53,9 +53,13 @@ export default function AISource({ onSourceSelect }) {
             setDownloadProgress(0); // Reset progress
             try {
                 await downloadModel((report) => {
-                console.log("Model loading progress:", report);
-                setDownloadProgress(Math.round(report.progress*100));
-                setDownloadStatus(report.text);
+                    console.log("Model loading progress:", report);
+                    setDownloadProgress(Math.round(report.progress*100));
+                    setDownloadStatus(report.text);
+                    if (report.progress === 0.9) {
+                        console.log("Model download completed.");
+                        setDownloadProgress(100);
+                    }
                 });
             } catch (e) {
                 console.error("Download failed", e);

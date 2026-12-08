@@ -33,9 +33,9 @@ export default function Charts({ resources, filteredResources, onChartFilter }) 
     const categorySeries = allCategories.map(cat => categoryCounts[cat] || 0)
     
     const catChartOptions = getChartOptions({
-      series: categorySeries,
+      series: [{ name: 'Resources', data: categorySeries }],
       chart: { 
-        type: 'radialBar', 
+        type: 'bar',
         height: 350,
         events: {
           dataPointSelection: (_event, _chartContext, config) => {
@@ -48,19 +48,13 @@ export default function Charts({ resources, filteredResources, onChartFilter }) 
         ...getChartOptions().chart 
       },
       plotOptions: {
-        radialBar: {
-          dataLabels: {
-            name: { fontSize: '22px' },
-            value: { fontSize: '16px' },
-            total: {
-              show: true,
-              label: 'Total',
-              formatter: () => resources.length
-            }
-          }
+        bar: {
+          horizontal: true,
+          borderRadius: 4,
+          borderRadiusApplication: 'end',
         }
       },
-      labels: allCategories,
+      xaxis: { categories: allCategories },
     })
 
     categoryChartInstance.current = new ApexCharts(categoryChartRef.current, catChartOptions)
@@ -129,19 +123,9 @@ export default function Charts({ resources, filteredResources, onChartFilter }) 
     const newCategorySeries = allCategories.map(cat => categoryCounts[cat] || 0)
     console.log("Updating category chart with series:", newCategorySeries)
 
-    categoryChartInstance.current.updateOptions({
-      plotOptions: {
-        radialBar: {
-          dataLabels: {
-            total: {
-              formatter: () => filteredResources.length
-            }
-          }
-        }
-      }
-    })
-    // console.log("Updating category chart with series:", newCategorySeries)
-    categoryChartInstance.current.updateSeries(newCategorySeries)
+    categoryChartInstance.current.updateSeries([
+      { name: 'Resources', data: newCategorySeries }
+    ])
 
     // Update Score Chart
     const scoreBins = filteredResources.reduce((acc, item) => {
@@ -177,11 +161,11 @@ export default function Charts({ resources, filteredResources, onChartFilter }) 
       
       <div className="card-component p-4">
         <h3 className="font-bold text-xl mb-2 text-center">
-          Top Scoring Resources
+          Top Automatic Scoring Resources
         </h3>
         <p className="text-center text-gray-500 mb-4 text-sm px-2">
           This chart visualizes the quality of resources based on their evaluation score 
-          against city-defined criteria.
+          against city-defined criteria. This differs from the user score, which is based on user feedback and ratings.
         </p>
         <div ref={scoreChartRef}></div>
       </div>

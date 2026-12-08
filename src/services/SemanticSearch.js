@@ -64,7 +64,7 @@ class SemanticSearchEngine {
         console.log(`Indexing complete. Indexed ${this.indexedDocuments.length} documents.`);
     }
 
-    async search(query, topK = 5) {
+    async search(query) {
         await this.init();
 
         // 1. Embed the query (normalize=true makes cosine similarity just a dot product)
@@ -81,10 +81,21 @@ class SemanticSearchEngine {
             return { document: doc.text, score: similarity };
         });
 
-        // 3. Sort by highest score and return top K
-        return results
+        // 3. Returns all results that have a higher score than a threshold (e.g., 0.5) and sort them by score
+        const threshold = 0.3;
+        const filteredResults = results.filter(r => r.score > threshold).sort((a, b) => b.score - a.score);
+
+        if (filteredResults.length === 0) {
+            // adjust threshold to 0.2 if no results found
+            const adjustedThreshold = 0.2;
+            const adjustedResults = results.filter(r => r.score > adjustedThreshold).sort((a, b) => b.score - a.score);
+            console.log(`No results above threshold ${threshold}. Found ${adjustedResults.length} results above adjusted threshold ${adjustedThreshold}.`);
+            return adjustedResults;
+        }
+
+        console.log('results found: ', filteredResults.length, 'with score: ', filteredResults.map(r => r.score));
+        return filteredResults
             .sort((a, b) => b.score - a.score)
-            .slice(0, topK);
     }
     
 }

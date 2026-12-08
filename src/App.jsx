@@ -1,5 +1,5 @@
 import './App.css';
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import Header from './components/Header'
 import ContributeForm from './components/ContributeForm'
 import Filters from './components/Filters'
@@ -61,7 +61,8 @@ function App() {
   const [toggleForm, setToggleForm] = useState(false);
   const [isLoading, setLoading] = useState(false);
   const [showCharts, setShowCharts] = useState(false);
-  const [filteredRes, setFilteredRes] = useState([]);
+  const [aiSearchResults, setAISearchResults] = useState(null);
+  const aiSearchRequestId = useRef(0);
   const [chartFilter, setChartFilter] = useState(null);
   const [aiSource, setAISource] = useState(); // Default to WebAI
   const [isStarted, setIsStarted] = useState(false);
@@ -142,9 +143,14 @@ function App() {
 
   const handleAISearch = async (query) => {
     // const keywords = await performAISearch(query, aiSource)
-    const filteredRes = await semanticSearch.search(query);
-    console.log("Filtered results from AI search:", filteredRes);
-    setFilteredRes(filteredRes.map(item => item.document));
+    const requestId = ++aiSearchRequestId.current;
+    const searchResults = await semanticSearch.search(query);
+    console.log("Filtered results from AI search:", searchResults);
+    const documents = searchResults.map(item => item.document);
+    if (requestId === aiSearchRequestId.current) {
+      setAISearchResults(documents);
+    }
+    return documents;
   }
 
   const handleCallback = (data) => {
@@ -155,11 +161,11 @@ function App() {
   };
 
   const handleClearFilters = () => {
-    setFilters({ category: '', language: '', payment: '' })
+    setFilters({ category: '', language: '', payment: '', sorting: '' })
     setSemanticKeywords([])
     setCurrentStepFilter(null)
     setChartFilter(null)
-    setFilteredRes([])
+    setAISearchResults(null)
   }
 
   const handleChartFilter = (nextFilter) => {
@@ -173,17 +179,23 @@ function App() {
 
       return nextFilter
     })
-    setFilteredRes([])
   }
 
-  const chartFilteredResources = useMemo(() => {
-    const resourcesToFilter = filteredRes.length > 0 ? filteredRes : filteredResources
-
-    if (!chartFilter) {
-      return resourcesToFilter
+  const searchFilteredResources = useMemo(() => {
+    if (aiSearchResults === null) {
+      return filteredResources
     }
 
-    return resourcesToFilter.filter((resource) => {
+    const searchResultSet = new Set(aiSearchResults)
+    return filteredResources.filter(resource => searchResultSet.has(resource))
+  }, [aiSearchResults, filteredResources])
+
+  const chartFilteredResources = useMemo(() => {
+    if (!chartFilter) {
+      return searchFilteredResources
+    }
+
+    return searchFilteredResources.filter((resource) => {
       if (chartFilter.type === 'category') {
         return resource.category === chartFilter.value
       }
@@ -202,7 +214,7 @@ function App() {
           return true
       }
     })
-  }, [chartFilter, filteredRes, filteredResources])
+  }, [chartFilter, searchFilteredResources])
 
 
   const toggleContributeForm = () => {
@@ -337,11 +349,7 @@ function App() {
       <Filters 
         filters={filters}
         setFilters={setFilters}
-        semanticKeywords={semanticKeywords}
-        setSemanticKeywords={setSemanticKeywords}
         semanticSearchReady={isStarted}
-        totalCount={resources.length}
-        filteredCount={filteredRes.length}
         onAISearch={handleAISearch}
         onClearFilters={handleClearFilters}
         categories={categories}
@@ -365,7 +373,7 @@ function App() {
         <aside className="lg:col-span-1 sticky top-8 self-start overflow-y-auto">
           <Charts 
             resources={resources}
-            filteredResources={filteredResources}
+            filteredResources={searchFilteredResources}
             onChartFilter={handleChartFilter}
           />
         </aside>
@@ -382,7 +390,7 @@ function App() {
             {showCharts && (
               <Charts 
                 resources={resources}
-                filteredResources={filteredResources}
+                filteredResources={searchFilteredResources}
                 onChartFilter={handleChartFilter}
               />
             )}

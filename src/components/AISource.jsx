@@ -54,7 +54,7 @@ export default function AISource({ onSourceSelect }) {
             try {
                 await downloadModel((report) => {
                 console.log("Model loading progress:", report);
-                setDownloadProgress(report.progress*100);
+                setDownloadProgress(Math.round(report.progress*100));
                 setDownloadStatus(report.text);
                 });
             } catch (e) {

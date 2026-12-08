@@ -152,7 +152,7 @@ export default function ResourceCard({ resource, index, AISource }) {
               {icons['Downvote']}
             </button>
             <p className='absolute top-10 right-4 text-black font-bold text-xs py-1 px-3 rounded-tr-xl rounded-bl-xl'>
-              Score: {score}
+              User Score: {score}
             </p>
           </div>
         )}

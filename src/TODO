@@ -1,0 +1,14 @@
+- [X] Fix one resource appearing as Category: Environment
+- [X] Fix hardcoded 5 results into dynamic results
+- [X] Charts and searched results not connected/updating
+- [X] filters like "All", "Category" not working on resources
+- [X] Change radial graph into Bar Chart or Histogram
+- [X] remove 'test record' from somewhere (cant find it)
+- [] Check progress bar for Local AI loading (not reaching 100% sometimes)
+- [] Implement a Login/Signup system for user authentication
+- [X] fix resource cards not updating when clicking on Steps (charts does update but not the cards)
+- [] Add unselect upvote or downvote when clicking on the same button again
+- [X] No need for percentage in chart, just number of resources
+- [X] Change 'Show More' button style to highlight it more (Bigger, different color, etc.)
+- [X] Change Score in cards to User Score, and Score in chart to Total/Automated Score
+- [] Add short paragraph about what UNPs are and the 10-steps diagram to the top of the page

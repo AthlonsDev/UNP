@@ -1,14 +1,10 @@
-import { useState } from "react";
-
+import { useRef, useState } from "react";
+// import { ChevronDown, ChevronUp } from 'lucide-react'
 
 export default function Filters({ 
   filters, 
   setFilters, 
-  semanticKeywords, 
-  setSemanticKeywords,
   semanticSearchReady,
-  totalCount,
-  filteredCount,
   onAISearch,
   onClearFilters,
   sorting,
@@ -18,6 +14,7 @@ export default function Filters({
   const [isSearching, setIsSearching] = useState(false)
   const [searchFeedback, setSearchFeedback] = useState('')
   const [showMore, setShowMore] = useState(false)
+  const searchRequestId = useRef(0)
 
   const languageMap = {'EN':'English', 'DE':'German', 'DK':'Danish', 'NL':'Dutch', 'FR':'French', 'ES':'Spanish', 'ZH':'Chinese', 'PT':'Portuguese', 'ID':'Indonesian', 'SE':'Swedish', 'Multilingual':'Multilingual'};
 
@@ -36,11 +33,11 @@ export default function Filters({
     'how do I prevent green gentrification in vulnerable neighbourhoods'
   ]
 
-  // Utility function to wait for N milliseconds
-  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const handleAISearch = async (query = searchQuery) => {
+    const requestId = ++searchRequestId.current
+    const normalizedQuery = query.trim()
 
-  const handleAISearch = async () => {
-    if (!searchQuery.trim()) {
+    if (!normalizedQuery) {
       setSearchFeedback('Please enter a search query.')
       return
     }
@@ -48,34 +45,26 @@ export default function Filters({
     setIsSearching(true)
     setSearchFeedback('Thinking...')
     try {
-      await delay(1000);
-      console.log("filtering resources found:", filteredCount)
-      setSearchFeedback(`Resources found: 5. Showing top results.`)
+      const results = await onAISearch(normalizedQuery)
+      if (requestId === searchRequestId.current) {
+        setSearchFeedback(`Resources found: ${results.length}.`)
+      }
     }
     catch (error) {
       console.error("Error during AI search:", error)
-      setSearchFeedback('AI search failed, using standard search.')
-      setIsSearching(false)
-    }
-
-    try {
-      console.log("finding keywords for query:", searchQuery)
-      const keywords = onAISearch(searchQuery)
-      setSemanticKeywords(keywords)
-      setSearchFeedback(`Keywords found: ${keywords.join(', ')}`)
-    } catch (error) {
-      // setSearchFeedback('AI search failed, using standard search.')
-      setSemanticKeywords(searchQuery.toLowerCase().split(' '))
+      if (requestId === searchRequestId.current) {
+        setSearchFeedback('AI search failed. Please try again.')
+      }
     } finally {
-      setIsSearching(false)
+      if (requestId === searchRequestId.current) {
+        setIsSearching(false)
+      }
     }
   } 
 
   const handleSuggestionClick = (suggestion) => {
     setSearchQuery(suggestion)
-    handleAISearch()
-    // Trigger search automatically
-    // setTimeout(() => handleAISearch(), 100)
+    handleAISearch(suggestion)
   }
 
   return (
@@ -116,6 +105,7 @@ export default function Filters({
           </p>
           <div className="flex flex-wrap gap-2">
             {suggestions.slice(0, showMore ? suggestions.length : 5).map((suggestion, idx) => (
+
               <button
                 key={idx}
                 onClick={() => handleSuggestionClick(suggestion)}
@@ -123,13 +113,16 @@ export default function Filters({
               >
                 {suggestion}
               </button>
+              
             ))}
               <button
                 key="More"
                 onClick={() => setShowMore(!showMore)}
-                className="suggestion-btn"
+                className="more-suggestion-btn"
               >
-                {showMore ? 'Show Less' : 'Show More'}
+                <span>
+                  {showMore ? 'Show Less' : 'Show More'}
+                </span>
               </button>
           </div>
         </div>

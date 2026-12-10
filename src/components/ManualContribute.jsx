@@ -79,13 +79,8 @@ export default function ManualContributeForm(source) {
     // Call AI service to generate details based on URL
     setLoading(true);
     setGenError(false);
-    let generatedDetails = null;
-    if (source === "WebAI") {
-      generatedDetails = await AI_Extract(url);
-    }
-    else {
-      generatedDetails = await AISearch(url, "new res");
-    }
+    console.log("source: ", source);
+    const generatedDetails = await AISearch(url, "new_res");
     // TODO: Add message based on time passed, e.g., "This may take a moment..."
     // const timer5s = setTimeout(() => {
     //   setLoadingMessage("Still processing... Please wait.");

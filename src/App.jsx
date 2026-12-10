@@ -1,6 +1,7 @@
 import './App.css';
 import { useState, useEffect, useMemo, useRef } from 'react'
 import Header from './components/Header'
+import Footer from './components/Footer'
 import ContributeForm from './components/ContributeForm'
 import Filters from './components/Filters'
 import UNPDiagram from './components/UNPDiagram'
@@ -56,7 +57,7 @@ function App() {
     sortOption,
   } = useResources()
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
   const [toggle, setToggle] = useState(false);
   const [toggleForm, setToggleForm] = useState(false);
   const [isLoading, setLoading] = useState(false);
@@ -299,12 +300,14 @@ function App() {
   }
 
   return (
-    <>
+    <div className="app-layout">
     {!isStarted && (
       <div className="search-index-status">
         Preparing smart search...
       </div>
     )}
+
+    {/* login form */}
 
     <div id='login-container' className='place-self-end z-12'>
 
@@ -321,8 +324,9 @@ function App() {
         <Auth onAuthChange={handleCallback} />
       </div>
     </div>
-    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8" onClick={hideLogin}>
+    <div className="container app-content mx-auto px-4 sm:px-6 lg:px-8 py-8" onClick={hideLogin}>
 
+    {/* AI Source Selector */}
       <div className='absolute top-0 left-0  z-10'>
         <AISource onSourceSelect={handleSourceSelect} />
       </div>
@@ -342,9 +346,17 @@ function App() {
       }
       </div>
 
+
+
+      {/* Contribution Form */}
       <div id='contributeformcontainer' className={`mb-8 transition delay-150 duration-300 ease-in-out ${!toggleForm ? 'hidden' : ''}`}>
         <ManualContributeForm  onContributionAdded={reloadResources} source={aiSource} />
       </div>
+      <div>
+        <img src="src\UNP_Media\Header.png" alt="UNP+ Logo" className="mx-auto mb-4 w-32 h-auto" />
+      </div>
+
+      {/* Filters */}
 
       <Filters 
         filters={filters}
@@ -358,16 +370,19 @@ function App() {
         setSortOption={setSortOption}
 
       />
+
+      <div>
+        <img src="src\UNP_Media\Header.png" alt="UNP+ Logo" className="mx-auto mb-4 w-32 h-auto" />
+      </div>
       
       <UNPDiagram 
         currentStepFilter={currentStepFilter}
         setCurrentStepFilter={setCurrentStepFilter}
       />
       
-      <main className="grid grid-cols-1 lg:grid-cols-3 gap-8 h-screen">
+      <main className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
 {/* Desktop Layout */}
-{/* TODO: check if device is desktop or mobile */}
       {isDesktop ? (
         
         <aside className="lg:col-span-1 sticky top-8 self-start overflow-y-auto">
@@ -400,7 +415,8 @@ function App() {
         <div className="lg:col-span-2">
           <KnowledgeSnippet keywords={semanticKeywords} />
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 overflow-y-auto max-h-[2000px] z-index-5">
+            {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6 overflow-y-auto max-h-[2000px] z-index-5"> */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 overflow-y-auto max-h-[1500px] z-index-5">
             {chartFilteredResources.map((resource, index) => (
                 <ResourceCard 
                   key={resource.id}
@@ -424,8 +440,13 @@ function App() {
 
         </div>
       </main>
+
     </div>
-    </>
+    {/* Footer */}
+    <div className="footer-container">
+      <Footer />
+    </div>
+    </div>
   )
 }
 

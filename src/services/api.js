@@ -61,8 +61,9 @@ export async function addResources(data) {
 }
 
 export async function AISearch(prompt, source) {
+  const query = new URLSearchParams(source).toString();
   console.log("Sending prompt to AI search:", prompt, "Source:", source);
-  const response = await fetch(`${API_URL}/ai_search/${source}`, {
+  const response = await fetch(`${API_URL}/ai_search/${encodeURIComponent(source)}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'

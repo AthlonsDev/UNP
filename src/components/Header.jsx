@@ -12,6 +12,7 @@ export default function Header(){
 
     return (
     <header className="text-center mb-12">
+      <img src="src\UNP_Media\UNP+ Logo.png" alt="UNP+ Logo" className="mx-auto mb-4 w-32 h-auto" />
       <h1 className="text-4xl md:text-5xl font-extrabold text-white">
         UNP+ Portfolio Explorer
       </h1>

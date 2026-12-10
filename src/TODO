@@ -6,6 +6,7 @@
 - [X] remove 'test record' from somewhere (cant find it)
 - [X] Check progress bar for Local AI loading (not reaching 100% sometimes)
 - [] Implement a Login/Signup system for user authentication (Cognito?)
+  - [] For now, no need for proper auth, just a list of users with admin privileges, using emails.
 - [X] fix resource cards not updating when clicking on Steps (charts does update but not the cards)
 - [X] Add unselect upvote or downvote when clicking on the same button again
 - [X] No need for percentage in chart, just number of resources
@@ -13,5 +14,5 @@
 - [X] Change Score in cards to User Score, and Score in chart to Total/Automated Score
 - [] Add short paragraph about what UNPs are and the 10-steps diagram to the top of the page
 - [] Review link replacement script, needs to look for more relevant links
-- [] Add disclaimer that resource was replaced and it may not be the same as the original, but the closest possible match
-- [] automate the link replacement process
+  - [] Add disclaimer that resource was replaced and it may not be the same as the original, but the closest possible match
+  - [] automate the link replacement process

@@ -344,6 +344,26 @@ body {
     border-color: var(--primary-accent);
 }
 
+
+.app-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.app-content {
+    flex: 1;
+}
+
+.footer-container {
+    background-color: var(--card-bg);
+    border-top: 1px solid var(--border-color);
+    padding: 1rem;
+    text-align: center;
+    box-shadow: 0 -4px 6px -1px var(--shadow-color), 0 -2px 4px -2px var(--shadow-color);
+    opacity: 0.85;
+    width: 100%;
+}
 /* From Uiverse.io by xXJollyHAKERXx */ 
 .spinner {
   background-image: linear-gradient(rgb(186, 66, 255) 35%,rgb(0, 225, 255));

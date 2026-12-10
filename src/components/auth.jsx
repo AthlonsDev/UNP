@@ -8,6 +8,10 @@ export default function Auth({ onAuthChange }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
+  // TODO: Authentication to register an email address without password.
+  // register users as admin that can add resources for now, but in future, we will have a more robust authentication system.
+  // If user is found in list of registered users, proceed with normal login.
+
   const handleLogin = async () => {
 
     // const response = await authUser(username, password);

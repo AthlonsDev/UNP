@@ -48,7 +48,22 @@ async function loadResources() {
   }
 
   const filteredResources = useMemo(() => {
-    var sortBy = () => 0; // Default no sorting
+    const isFeatured = item =>
+      item.feature === true || item.featured === true || item.featured === 'featured'
+
+    const sortBy = (a, b) => {
+      const featurePriority = Number(isFeatured(b)) - Number(isFeatured(a))
+      if (featurePriority !== 0) return featurePriority
+
+      if (filters.sorting === 'User') {
+        return (b?.evaluation?.user_score) - (a?.evaluation?.user_score)
+      }
+      if (filters.sorting === 'Total') {
+        return (b?.evaluation?.totalScore) - (a?.evaluation?.totalScore)
+      }
+      return 0
+    }
+
     return resources.filter(item => {
       const itemText = [
         item.name,
@@ -83,24 +98,6 @@ async function loadResources() {
       const matchesPayment = filters.payment
         ? item.payment === filters.payment
         : true
-
-      // console.log("Sorting...", filters.sorting);
-
-      if (filters.sorting === 'User') {
-        sortBy = (a, b) => (b?.evaluation?.user_score) - (a?.evaluation?.user_score)
-      }
-      if (filters.sorting === 'Total') {
-        sortBy = (a, b) => (b?.evaluation?.totalScore) - (a?.evaluation?.totalScore)
-      }
-      // place featured items on top when no sorting is selected
-      if (filters.sorting === 'Any' || filters.sorting === '') {
-        sortBy = (a, b) => {
-          if (a.featured === "featured" && b.featured !== "featured") return -1;
-          if (a.featured !== "featured" && b.featured === "featured") return 1;
-          return 0;
-        }
-      }
-      
 
       return matchesSearch && matchesCategory && matchesLanguage && matchesStep && matchesPayment
     }).sort(sortBy);

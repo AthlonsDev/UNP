@@ -35,7 +35,7 @@ export default function ResourceCard({ resource, index, AISource }) {
   
   
   useEffect(() => {
-    if (resource.featured === "featured") {
+    if (resource.featured === true || resource.featured === 'featured') {
       setIsFeatured(true);
       // console.log("Featured resource:", resource.name);
     } else {

@@ -16,6 +16,7 @@ import Auth from './components/auth.jsx'
 import AISource from './components/AISource';
 import { semanticSearch } from './services/SemanticSearch';
 import { getResources } from './services/api'
+import headerImg from './UNP_Media/Header.png'
 
 const base = {
   width: 16,
@@ -353,7 +354,7 @@ function App() {
         <ManualContributeForm  onContributionAdded={reloadResources} source={aiSource} />
       </div>
       <div>
-        <img src="src\UNP_Media\Header.png" alt="UNP+ Logo" className="mx-auto mb-4 w-32 h-auto" />
+        <img src={headerImg} alt="UNP+ Header" className="mx-auto mb-4 w-32 h-auto" />
       </div>
 
       {/* Filters */}
@@ -372,7 +373,7 @@ function App() {
       />
 
       <div>
-        <img src="src\UNP_Media\Header.png" alt="UNP+ Logo" className="mx-auto mb-4 w-32 h-auto" />
+        <img src={headerImg} alt="UNP+ Header" className="mx-auto mb-4 w-32 h-auto" />
       </div>
       
       <UNPDiagram 

@@ -14,7 +14,7 @@ export default function Header(){
     <header className="text-center mb-12">
       <img src="src\UNP_Media\UNP+ Logo.png" alt="UNP+ Logo" className="mx-auto mb-4 w-32 h-auto" />
       <h1 className="text-4xl md:text-5xl font-extrabold text-white">
-        UNP+ Portfolio Explorer
+        Urban Nature Plans+ Tools Platform
       </h1>
       <p className="mt-4 text-lg text-gray-100">
         An interactive portal to explore the 100+ tools, programmes, and guidance documents found from a UNP+ project review, designed to support cities in developing Urban Nature Plans (UNPs)

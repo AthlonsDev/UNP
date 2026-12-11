@@ -58,7 +58,7 @@ function App() {
     sortOption,
   } = useResources()
 
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [toggle, setToggle] = useState(false);
   const [toggleForm, setToggleForm] = useState(false);
   const [isLoading, setLoading] = useState(false);
